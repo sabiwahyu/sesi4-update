@@ -66,7 +66,7 @@ const products = [
   }
 ];
 
-// Format mata uang Rupiah
+// Format Rupiah helper
 function formatRupiah(angka) {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -78,69 +78,64 @@ function formatRupiah(angka) {
 // Elemen DOM
 const productContainer = document.getElementById('product-container');
 const filterContainer = document.getElementById('filter-container');
-const cartCountEl = document.getElementById('cart-count');
 
-// 2. Gunakan JavaScript untuk menampilkan produk dengan Looping (forEach)
+// 2. Fungsi Looping untuk Menampilkan Produk
 function renderProducts(filteredProducts) {
-  // Bersihkan isi container terlebih dahulu
+  // Kosongkan container sebelum render ulang
   productContainer.innerHTML = '';
 
   if (filteredProducts.length === 0) {
     productContainer.innerHTML = `
-      <div class="col-12 empty-state">
-        <i class="fa-regular fa-folder-open display-4 mb-2"></i>
-        <p class="fs-5 mb-0">Tidak ada produk dalam kategori ini.</p>
+      <div class="empty-state">
+        <i class="fa-regular fa-folder-open"></i>
+        <p>Tidak ada produk dalam kategori ini.</p>
       </div>
     `;
     return;
   }
 
+  // Loop menggunakan forEach
   filteredProducts.forEach(product => {
-    // Membuat elemen kolom Bootstrap
-    const col = document.createElement('div');
-    col.className = 'col';
-
-    col.innerHTML = `
-      <div class="card h-100 product-card border-0 shadow-sm">
+    const productCard = `
+      <div class="product-card">
         <div class="img-container">
           <span class="category-badge">${product.kategori}</span>
           <img src="${product.gambar}" alt="${product.nama}" class="product-img" onerror="this.src='https://placehold.co/600x400?text=No+Image'">
         </div>
-        <div class="card-body d-flex flex-column p-3">
-          <h5 class="product-title text-dark mb-2" title="${product.nama}">${product.nama}</h5>
-          <p class="product-desc mb-3" title="${product.deskripsi}">${product.deskripsi}</p>
-          <div class="mt-auto">
-            <div class="product-price mb-3">${formatRupiah(product.harga)}</div>
-            <button class="btn btn-outline-secondary btn-sm w-100 d-flex align-items-center justify-content-center gap-2 py-2 fw-semibold" onclick="tambahKeKeranjang('${product.nama}')">
+        <div class="product-info">
+          <h3 class="product-name">${product.nama}</h3>
+          <p class="product-desc">${product.deskripsi}</p>
+          <div class="price-action">
+            <span class="product-price">${formatRupiah(product.harga)}</span>
+            <button class="buy-btn" onclick="tambahKeKeranjang('${product.nama}')">
               <i class="fa-solid fa-cart-plus"></i> Tambah ke Keranjang
             </button>
           </div>
         </div>
       </div>
     `;
-
-    productContainer.appendChild(col);
+    productContainer.insertAdjacentHTML('beforeend', productCard);
   });
 }
 
-// 3. Fitur Filter Sederhana berdasarkan Kategori
+// 3. Fungsi Membuat Filter & Mengatur Filter Kategori
 function setupFilters() {
-  // Mengambil daftar kategori unik secara dinamis
+  // Ambil daftar kategori unik dari array produk
   const categories = ['Semua', ...new Set(products.map(p => p.kategori))];
 
+  // Buat tombol filter
   categories.forEach(category => {
     const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'filter-btn';
+    btn.classList.add('filter-btn');
     if (category === 'Semua') btn.classList.add('active');
     btn.textContent = category;
-
+    
     btn.addEventListener('click', () => {
-      // Atur class active
+      // Ganti kelas aktif
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
 
-      // Filter produk
+      // Logika filtering
       if (category === 'Semua') {
         renderProducts(products);
       } else {
@@ -153,16 +148,14 @@ function setupFilters() {
   });
 }
 
-// Fitur Tambahan: Fungsi Tambah Keranjang
-let totalKeranjang = 0;
+// Fitur Tambahan: Notifikasi Tambah Keranjang
+let cartCount = 0;
 function tambahKeKeranjang(namaProduk) {
-  totalKeranjang++;
-  cartCountEl.textContent = totalKeranjang;
-  alert(`"${namaProduk}" telah ditambahkan ke keranjang belanja!`);
+  cartCount++;
+  document.querySelector('.cart-btn').innerHTML = `<i class="fa-solid fa-cart-shopping"></i> Keranjang (${cartCount})`;
+  alert(`Berhasil menambahkan "${namaProduk}" ke keranjang!`);
 }
 
-// Jalankan saat dokumen selesai dimuat
-document.addEventListener('DOMContentLoaded', () => {
-  renderProducts(products);
-  setupFilters();
-});
+// Inisialisasi saat halaman dimuat
+renderProducts(products);
+setupFilters();
